@@ -1,7 +1,5 @@
 ## Take your discord server to the next level with Nagatoro, with welcome images, random images, high-quality music, moderation logs, etc.
 
-![image](https://user-images.githubusercontent.com/51927118/169911705-7f8574da-d0dc-4071-99c8-2421122143c0.png)
-
 # What is Nagatoro?
 
 Nagatoro is a **multipurpose** entertainment & moderation bot.
