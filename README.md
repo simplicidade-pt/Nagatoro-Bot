@@ -2,8 +2,6 @@
 
 Beacon is a modern, **multipurpose Discord utility, moderation, and media bot** built with **discord.js v14**, **Mongoose 9**, and **Node.js 22+**.
 
-All legacy/deprecated HTTP and scraping libraries (`request`, `node-fetch`, `weather-js`, `random-puppy`, `novelcovid`, `lyrics-finder`, `wikijs`, `canvas`, `moment`, `ytdl-core`, `discord-player` v5) have been removed in favor of Node.js built-in APIs (`fetch`, `AbortSignal.timeout`) and Discord native timestamps — resulting in **0 npm audit vulnerabilities** across a lean 4-dependency footprint.
-
 ## Features
 
 - **Moderation & Logging** — Ban, unban, kick, timeout, warn, purge, pin, voice-channel disconnect, and configurable moderation/welcome channels backed by MongoDB.
