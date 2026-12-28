@@ -64,10 +64,7 @@ module.exports = {
       .addFields({ name: "Message:", value: "```" + text.toString() + "```", inline: true })
       .setTimestamp();
 
-    const Guild = require("../../models/guild");
-    const settings = await Guild.findOne({ guildID: message.guild.id });
-
-    let logchannel = message.guild.channels.cache.get(settings.logchannelId);
-    logchannel.send({ embeds: [logembed] });
+    const { sendModLog } = require("../../core/database");
+    await sendModLog(message.guild, logembed);
   },
 };

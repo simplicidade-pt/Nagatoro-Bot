@@ -72,14 +72,11 @@ module.exports = {
       .setTitle(" ➜ Action || Unban")
       .addFields({ name: "Moderator:", value: message.member.user.tag, inline: true })
       .addFields({ name: "Target:", value: "<@!" + userID + ">", inline: true })
-      .addFields({ name: "Channel:", value: message.channel, inline: true })
+      .addFields({ name: "Channel:", value: message.channel.toString(), inline: true })
       .addFields({ name: "Reason:", value: "```" + reason + "```", inline: true })
       .setTimestamp();
 
-    const Guild = require("../../models/guild");
-    const settings = await Guild.findOne({ guildID: message.guild.id });
-
-    let logchannel = message.guild.channels.cache.get(settings.logchannelId);
-    logchannel.send({ embeds: [logembed] });
+    const { sendModLog } = require("../../core/database");
+    await sendModLog(message.guild, logembed);
   },
 };

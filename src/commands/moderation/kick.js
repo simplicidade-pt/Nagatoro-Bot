@@ -95,13 +95,8 @@ var logEmbed = new Discord.EmbedBuilder()
   .addFields({ name: "Reason:", value: "```" + reason + "```", inline: true })
   .setTimestamp();
 
-const Guild = require("../../models/guild");
-const settings = await Guild.findOne({ guildID: message.guild.id });
-
-if (settings?.logchannelId) {
-      const logchannel = message.guild.channels.cache.get(settings.logchannelId);
-      if (logchannel) await logchannel.send({ embeds: [logEmbed] }).catch(() => {});
-    }
+const { sendModLog } = require("../../core/database");
+    await sendModLog(message.guild, logEmbed);
 
   },
 };

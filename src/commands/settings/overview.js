@@ -3,6 +3,7 @@ const colors = require("../../config/colors.json");
 const configs = require("../../config/settings.json");
 const emojis = require("../../config/emojis.json");
 const { createEmbed } = require("../../core/embed");
+const { isDatabaseConnected } = require("../../core/database");
 const Guild = require("../../models/guild");
 
 module.exports = {
@@ -17,6 +18,19 @@ module.exports = {
           createEmbed({
             title: `${configs.missing_title_moderation} ${emojis.Warning}`,
             description: "You do not have permission to view server settings (**ManageGuild**).",
+            color: colors.error,
+            user: message.author,
+          }),
+        ],
+      });
+    }
+
+    if (!isDatabaseConnected()) {
+      return message.reply({
+        embeds: [
+          createEmbed({
+            title: "Database Unavailable",
+            description: "Database features are disabled because MongoDB is not connected.",
             color: colors.error,
             user: message.author,
           }),

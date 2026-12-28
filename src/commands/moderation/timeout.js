@@ -5,7 +5,7 @@ const colors = require("../../config/colors.json");
 const configs = require("../../config/settings.json");
 const emojis = require("../../config/emojis.json");
 const { createEmbed } = require("../../core/embed");
-const Guild = require("../../models/guild");
+const { sendModLog } = require("../../core/database");
 
 module.exports = {
   name: "timeout",
@@ -94,21 +94,15 @@ module.exports = {
     });
     await message.reply({ embeds: [successEmbed] });
 
-    const settings = await Guild.findOne({ guildID: message.guild.id });
-    if (settings?.logchannelId) {
-      const logChannel = message.guild.channels.cache.get(settings.logchannelId);
-      if (logChannel) {
-        const logEmbed = createEmbed({
-          title: "Action: Timeout",
-          color: colors.log,
-        }).addFields(
-          { name: "Moderator", value: `\`\`\`${message.author.tag}\`\`\``, inline: true },
-          { name: "Target", value: `\`\`\`${target.user.tag}\`\`\``, inline: true },
-          { name: "Duration", value: `\`\`\`${durationArg}\`\`\``, inline: true },
-          { name: "Reason", value: `\`\`\`${reason}\`\`\``, inline: false }
-        );
-        await logChannel.send({ embeds: [logEmbed] }).catch(() => {});
-      }
-    }
+    const logEmbed = createEmbed({
+      title: "Action: Timeout",
+      color: colors.log,
+    }).addFields(
+      { name: "Moderator", value: `\`\`\`${message.author.tag}\`\`\``, inline: true },
+      { name: "Target", value: `\`\`\`${target.user.tag}\`\`\``, inline: true },
+      { name: "Duration", value: `\`\`\`${durationArg}\`\`\``, inline: true },
+      { name: "Reason", value: `\`\`\`${reason}\`\`\``, inline: false }
+    );
+    await sendModLog(message.guild, logEmbed);
   },
 };

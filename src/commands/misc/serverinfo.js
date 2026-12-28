@@ -18,15 +18,17 @@ module.exports = {
       return days + (days == 1 ? " day" : " days") + " ago";
     }
 
+    const owner = await message.guild.fetchOwner();
+
     const embed = new Discord.EmbedBuilder()
       .setColor(colors.info)
       .setTitle(
         "Server Information:" + " " + message.guild.name + " " + emojis.Verified
       )
       .setThumbnail(message.guild.iconURL())
-      .addFields({ name: emojis.Tag + " " + "Server Name", value: "```" + message.guild.fetchOwner() + "```", inline: true })
-      .addFields({ name: emojis.Tag + " " + "Server Id", value: "```" + message.guild.id + "```", inline: true })
-      .addFields({ name: emojis.Tag + " " + "Owner", value: "```" + message.guild.owner + "```", inline: true })
+      .addFields({ name: emojis.Tag + " Server Name", value: "```" + message.guild.name + "```", inline: true })
+      .addFields({ name: emojis.Tag + " Server Id", value: "```" + message.guild.id + "```", inline: true })
+      .addFields({ name: emojis.Tag + " Owner", value: "```" + owner.user.tag + "```", inline: true })
       .addFields({ name: emojis.Tag + " " + "Members", value: "```" + message.guild.memberCount + "```", inline: true })
       .addFields({ name: emojis.Tag + " " + "Channels", value: "```" + message.guild.channels.cache.size + "```", inline: true })
       .addFields({ name: emojis.Tag + " " + "Roles", value: "```" + message.guild.roles.cache.size + "```", inline: true })
