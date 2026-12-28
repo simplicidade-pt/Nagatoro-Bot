@@ -1,5 +1,5 @@
 const Discord = require("discord.js");
-const colors = require("../../configuration/colors.json");
+const colors = require("../../config/colors.json");
 
 module.exports = {
   name: "avatar",
@@ -10,11 +10,11 @@ module.exports = {
     if (message.author.bot) return;
 
     const Target = message.mentions.users.first() || message.member.user
-    let avatarEmbed = new Discord.MessageEmbed()
+    let avatarEmbed = new Discord.EmbedBuilder()
         .setColor(colors.info)
-        .setTitle("Here is " + Target.username + "'s avatar, senpai~ !")
-        .setImage(Target.displayAvatarURL({ size: 4096, format: "png"}))
-        .setFooter("Requested by " + message.member.user.tag)
+        .setTitle("Avatar: " + Target.username + "")
+        .setImage(Target.displayAvatarURL({ size: 4096, extension: "png" }))
+        .setFooter({ text: "Requested by " + message.member.user.tag })
         .setTimestamp();
 
       message.reply({ embeds: [avatarEmbed] });

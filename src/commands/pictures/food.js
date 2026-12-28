@@ -1,75 +1,55 @@
-const randomPuppy = require("random-puppy");
-const Discord = require("discord.js");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchRandomRedditImage } = require("../../core/http");
 
-const talkedRecently = new Set();
-
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const cooldowns = new Set();
+const SUBREDDITS = ["food", "FoodPorn", "dessert", "cooking"];
 
 module.exports = {
   name: "food",
-  category: "Pictures",
-  description: "Shows a random image of food",
+  category: "pictures",
+  description: "Shows a random food image",
   usage: "food",
   run: async (client, message) => {
     if (message.author.bot) return;
 
-    if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
-        .setColor(colors.error)
-        .setTitle(configs.cooldown)
-        .setDescription(
-          emojis.Sip +
-            "**Please wait ** `10 seconds` ** before using the command again!**"
-        )
-        .setTimestamp()
-        .setFooter("Requested by " + message.member.user.tag);
-
-      return message.reply({ embeds: [er] }).then((msg) => {
-        setTimeout(() => msg.delete(), 15000);
+    if (cooldowns.has(message.author.id)) {
+      const embed = createEmbed({
+        title: configs.cooldown,
+        description: `${emojis.Detail} Please wait \`10 seconds\` before using this command again.`,
+        color: colors.error,
+        user: message.author,
       });
-    } else {
-      talkedRecently.add(message.author.id);
-      setTimeout(() => {
-        talkedRecently.delete(message.author.id);
-      }, 10000);
+      return message.reply({ embeds: [embed] }).then((msg) => {
+        setTimeout(() => msg.delete().catch(() => {}), 15000);
+      });
     }
 
-    let reddit = ["Food", "americanfood", "chinesefood", "dessert"];
-    let msg = [
-      "All yours, senpai~",
-      "Here you go senpai~",
-      "Teehee~",
-      "Woah there, senpai~",
-      "Senpai~",
-      "Marvellous choice, senpai~",
-      "I've got you covered, senpai~",
-      "Hope you enjoy, senpai~",
-    ];
+    cooldowns.add(message.author.id);
+    setTimeout(() => cooldowns.delete(message.author.id), 10000);
 
-    let subreddit = reddit[Math.floor(Math.random() * reddit.length)];
-    let response = msg[Math.floor(Math.random() * msg.length)];
+    try {
+      const post = await fetchRandomRedditImage(SUBREDDITS);
+      if (!post) throw new Error("No image found");
 
-    randomPuppy(subreddit).then(async (url) => {
-      await message.channel;
+      const embed = createEmbed({
+        title: post.title.slice(0, 256),
+        description: `[Open image](${post.url}) • ${post.subreddit}`,
+        color: colors.info,
+        user: message.author,
+      }).setImage(post.url);
 
-      const embed = new Discord.MessageEmbed()
-        .setColor(colors.info)
-        .setTitle(response)
-        .setDescription(
-          "*Didn't appear? " +
-            emojis.Arrow +
-            " [Click me](" +
-            url +
-            ") " +
-            emojis.Sip +
-            "*"
-        )
-        .setTimestamp()
-        .setImage(url)
-        .setFooter("Requested by " + message.member.user.tag);
-      message.reply({ embeds: [embed] });
-    });
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const errEmbed = createEmbed({
+        title: "Error",
+        description: "Could not fetch a food image right now. Please try again later.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
+    }
   },
 };

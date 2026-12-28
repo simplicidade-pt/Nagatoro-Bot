@@ -1,9 +1,9 @@
 const Discord = require("discord.js");
 const talkedRecently = new Set();
 
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
 
 const player = require("../../handlers/player");
 
@@ -14,21 +14,19 @@ module.exports = {
   usage: "pause",
   run: async (client, message, args) => {
     if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
+      const er = new Discord.EmbedBuilder()
         .setColor(colors.error)
-        .setTitle("Woah there, calm down senpai!")
+        .setTitle("Cooldown Active")
         .setDescription(
-          emojis.Sip +
+          emojis.Detail +
             "Please wait  `5 seconds` before using the command again!"
         )
         .setTimestamp()
-        .setFooter(
-          configs.prefix +
+        .setFooter({ text: configs.prefix +
             "play" +
             " | " +
             "Requested by " +
-            message.member.user.tag
-        );
+            message.member.user.tag });
 
       return message.reply({ embeds: [er] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
@@ -41,14 +39,14 @@ module.exports = {
     }
 
     const queue = player.getQueue(message.guildId);
-    const noQueue = new Discord.MessageEmbed()
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
+    const noQueue = new Discord.EmbedBuilder()
+      .setTitle(configs.err_title_music + " " + emojis.Detail)
       .setDescription(
         "Silly~ There is no song currently playing in this server!"
       )
       .setColor(colors.error)
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     if (!queue?.playing)
       return message.reply({
@@ -57,15 +55,15 @@ module.exports = {
 
     queue.setPaused(true);
 
-    const pausedEmbed = new Discord.MessageEmbed()
-      .setTitle("Senpai~ I've paused your music " + emojis.Giggle)
+    const pausedEmbed = new Discord.EmbedBuilder()
+      .setTitle("Playback Paused " + emojis.Notice)
       .setColor(colors.success)
       .setDescription(
         " I've paused the music in `" +
           message.member.voice.channel.name +
           "`!"
       )
-      .setFooter("Requested by " + message.member.user.tag)
+      .setFooter({ text: "Requested by " + message.member.user.tag })
       .setTimestamp();
 
     return message.reply({ embeds: [pausedEmbed] });

@@ -1,91 +1,71 @@
-const Discord = require("discord.js");
-const weather = require("weather-js");
-
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchJson } = require("../../core/http");
 
 module.exports = {
   name: "weather",
   category: "fun",
-  description: "Search for the weather in a specified city",
+  description: "Search for current weather in a city",
   usage: "weather <city>",
   run: async (client, message, args) => {
     if (message.author.bot) return;
 
-    weather.find(
-      { search: args.join(" "), degreeType: "C" },
-      function (err, result) {
-        // if (err) message.reply(err);
-        //  if (result.length === 0) {
-        if (err) {
-          const errm = new Discord.MessageEmbed()
-            .setColor(colors.error)
-            .setTitle(configs.missing_title_fun + emojis.Hmm)
-            .setDescription(
-              emojis.Hmm +
-                `Senpai~ Which place am I looking for again? \n Please mention a valid city.`
-            )
-            .setTimestamp()
-            .setFooter("Requested by " + message.member.user.tag);
+    const query = args.join(" ").trim();
+    if (!query) {
+      const errEmbed = createEmbed({
+        title: `${configs.missing_title_fun} ${emojis.Warning}`,
+        description: "Please provide a valid city name.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
+    }
 
-          message.reply({ embeds: [errm] }).then((msg) => {
-            setTimeout(() => msg.delete(), 15000);
-          });
-          return;
-        }
-
-        var current = result[0].current;
-        var location = result[0].location;
-
-        var fl = (current.feelslike * 9) / 5 + 32;
-        var temp = (current.temperature * 9) / 5 + 32;
-
-        const embed = new Discord.MessageEmbed()
-
-          .setAuthor("Kon'nichiwa senpai~")
-          .setDescription(
-            emojis.Search +
-              " " +
-              `Here's the current weather ` +
-              emojis.At +
-              ` **${current.observationpoint}**!`
-          )
-          .setTimestamp()
-          .setTitle("Currently: *" + current.skytext + "*")
-          .setThumbnail(current.imageUrl)
-          .setColor(colors.info)
-          .setFooter("Requested by " + message.member.user.tag)
-
-          .addField(
-            emojis.Cloud + " Timezone",
-            "```" + `UTC${location.timezone}` + "```",
-            true
-          )
-          .addField(
-            emojis.Cloud + " Temperature",
-            "```" + `${current.temperature}C / ` + temp + "F" + "```",
-            true
-          )
-          .addField(
-            emojis.Cloud + " Humidity",
-            "```" + `${current.humidity}%` + "```",
-            true
-          )
-          .addField(
-            emojis.Cloud + " Winds",
-            "```" + current.winddisplay + "```",
-            true
-          )
-
-          .addField(
-            emojis.Cloud + " Feels Like",
-            "```" + `${current.feelslike}C / ` + fl + "F" + "```",
-            true
-          );
-
-        message.reply({ embeds: [embed] });
+    try {
+      const geo = await fetchJson(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`
+      );
+      const place = geo?.results?.[0];
+      if (!place) {
+        const notFound = createEmbed({
+          title: `${configs.missing_title_fun} ${emojis.Warning}`,
+          description: `Could not find location \`${query}\`.`,
+          color: colors.error,
+          user: message.author,
+        });
+        return message.reply({ embeds: [notFound] });
       }
-    );
+
+      const weather = await fetchJson(
+        `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m&timezone=auto`
+      );
+      const current = weather.current;
+      const tempF = ((current.temperature_2m * 9) / 5 + 32).toFixed(1);
+      const feelsF = ((current.apparent_temperature * 9) / 5 + 32).toFixed(1);
+
+      const embed = createEmbed({
+        title: `${emojis.Cloud} Weather — ${place.name}, ${place.country}`,
+        color: colors.info,
+        user: message.author,
+      }).addFields(
+        { name: "Temperature", value: `\`\`\`${current.temperature_2m}°C / ${tempF}°F\`\`\``, inline: true },
+        { name: "Feels Like", value: `\`\`\`${current.apparent_temperature}°C / ${feelsF}°F\`\`\``, inline: true },
+        { name: "Humidity", value: `\`\`\`${current.relative_humidity_2m}%\`\`\``, inline: true },
+        { name: "Wind Speed", value: `\`\`\`${current.wind_speed_10m} km/h\`\`\``, inline: true },
+        { name: "Timezone", value: `\`\`\`${weather.timezone}\`\`\``, inline: true }
+      );
+
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const errEmbed = createEmbed({
+        title: "Weather Error",
+        description: "Could not retrieve weather data right now. Please try again later.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
+    }
   },
 };

@@ -1,79 +1,69 @@
-const Discord = require("discord.js");
-const lyricsFinder = require("lyrics-finder");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchJson } = require("../../core/http");
 
-const talkedRecently = new Set();
-
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
-
-const player = require("../../handlers/player");
+const cooldowns = new Set();
 
 module.exports = {
   name: "lyrics",
   category: "music",
-  description: "Displays the songs lyrics",
-  usage: "lyrics",
+  description: "Search song lyrics using Artist - Title",
+  usage: "lyrics <artist> - <title>",
   run: async (client, message, args) => {
-    if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
-        .setColor(colors.error)
-        .setTitle("Woah there, calm down senpai!")
-        .setDescription(
-          emojis.Sip +
-            "Please wait  `5 seconds` before using the command again!"
-        )
-        .setTimestamp()
-        .setFooter(
-          configs.prefix +
-            "play" +
-            " | " +
-            "Requested by " +
-            message.member.user.tag
-        );
-
-      return message.reply({ embeds: [er] }).then((msg) => {
-        setTimeout(() => msg.delete(), 15000);
+    if (cooldowns.has(message.author.id)) {
+      const embed = createEmbed({
+        title: configs.cooldown,
+        description: `${emojis.Detail} Please wait \`5 seconds\` before using this command again.`,
+        color: colors.error,
+        user: message.author,
       });
-    } else {
-      talkedRecently.add(message.author.id);
-      setTimeout(() => {
-        talkedRecently.delete(message.author.id);
-      }, 5000);
+      return message.reply({ embeds: [embed] }).then((msg) => {
+        setTimeout(() => msg.delete().catch(() => {}), 15000);
+      });
     }
 
-    const queue = player.getQueue(message.guildId);
-    const errq = new Discord.MessageEmbed()
+    cooldowns.add(message.author.id);
+    setTimeout(() => cooldowns.delete(message.author.id), 5000);
 
-      .setColor(colors.info)
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
-      .setDescription("Silly senpai~ there is nothing playing.")
-      .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+    const input = args.join(" ").trim();
+    const [artist, title] = input.split(/\s*-\s*/);
 
-    if (!queue)
-      return message.reply({ embeds: [errq] }).catch(console.error);
-
-    let lyrics = null;
+    if (!artist || !title) {
+      const embed = createEmbed({
+        title: configs.err_title_music,
+        description: `Usage: \`${configs.prefix}lyrics <artist> - <title>\``,
+        color: colors.info,
+        user: message.author,
+      });
+      return message.reply({ embeds: [embed] });
+    }
 
     try {
-      lyrics = await lyricsFinder(queue.current.title, "");
-      if (!lyrics)
-        lyrics =
-          `Senpai~ I found no lyrics for ${queue.current.title} `;
-    } catch (error) {
-      lyrics = `No lyrics found for "${queue.current.title}"`;
+      const data = await fetchJson(
+        `https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(title)}`
+      );
+      const text = data?.lyrics?.trim();
+      if (!text) throw new Error("Lyrics not found");
+
+      const truncated = text.length > 3800 ? `${text.slice(0, 3800)}...` : text;
+      const embed = createEmbed({
+        title: `Lyrics — ${title} by ${artist}`,
+        description: `\`\`\`${truncated}\`\`\``,
+        color: colors.info,
+        user: message.author,
+      });
+
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const errEmbed = createEmbed({
+        title: "Lyrics Not Found",
+        description: `No lyrics found for \`${title}\` by \`${artist}\`.`,
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
     }
-
-    let lyricsEmbed = new Discord.MessageEmbed()
-      .setAuthor(`Senpai~ Here's your lyrics For ${queue.current.title}`)
-      .setDescription("```" + lyrics + "```")
-      .setColor(colors.info)
-      .setFooter("Requested by " + message.member.user.tag)
-      .setTimestamp();
-
-    if (lyricsEmbed.description.length >= 2048)
-      lyricsEmbed.description = lyricsEmbed.description.substr(0, 2046) + "```";
-    return message.reply({ embeds: [lyricsEmbed] }).catch(console.error);
   },
 };

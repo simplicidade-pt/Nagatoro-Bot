@@ -1,8 +1,8 @@
 const Discord = require("discord.js");
 
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
-const configs = require("../../configuration/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const configs = require("../../config/settings.json");
 
 let selector = "regional_indicator_";
 let numbers = {
@@ -27,15 +27,15 @@ module.exports = {
       return;
     }
 
-    const errm = new Discord.MessageEmbed()
+    const errm = new Discord.EmbedBuilder()
       .setColor(colors.error)
-      .setTitle(configs.missing_title_fun + emojis.Sip)
+      .setTitle(configs.missing_title_fun + emojis.Detail)
       .setDescription(
-        emojis.Hmm +
-          " Senpai~ What message did you want me to emojify again? \n Please mention a message for me to emojify!"
+        emojis.Warning +
+          " Please provide text to emojify."
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     if (!args.length)
       return message.reply({ embeds: [errm] }).then((msg) => {
@@ -56,11 +56,11 @@ module.exports = {
       }
     });
 
-    let embed = new Discord.MessageEmbed()
+    let embed = new Discord.EmbedBuilder()
       .setDescription(msg)
       .setColor(colors.info)
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
     message.reply({ embeds: [embed] });
   },
 };

@@ -1,9 +1,9 @@
 const Discord = require("discord.js");
 const talkedRecently = new Set();
 
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
 
 const player = require("../../handlers/player");
 
@@ -14,21 +14,19 @@ module.exports = {
   usage: "nowplaying",
   run: async (client, message, args) => {
     if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
+      const er = new Discord.EmbedBuilder()
         .setColor(colors.error)
-        .setTitle("Woah there, calm down senpai!")
+        .setTitle("Cooldown Active")
         .setDescription(
-          emojis.Sip +
+          emojis.Detail +
             "Please wait  `5 seconds` before using the command again!"
         )
         .setTimestamp()
-        .setFooter(
-          configs.prefix +
+        .setFooter({ text: configs.prefix +
             "play" +
             " | " +
             "Requested by " +
-            message.member.user.tag
-        );
+            message.member.user.tag });
 
       return message.reply({ embeds: [er] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
@@ -40,14 +38,14 @@ module.exports = {
       }, 5000);
     }
 
-    const noQueue = new Discord.MessageEmbed()
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
+    const noQueue = new Discord.EmbedBuilder()
+      .setTitle(configs.err_title_music + " " + emojis.Detail)
       .setDescription(
         "Silly~ There is no song currently playing in this server!"
       )
       .setColor(colors.error)
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     const queue = player.getQueue(message.guildId);
     if (!queue?.playing)
@@ -58,20 +56,16 @@ module.exports = {
     const progress = queue.createProgressBar();
     const perc = queue.getPlayerTimestamp();
 
-    let nowPlaying = new Discord.MessageEmbed()
-      .setTitle("Senpai~ Here's what's currently playing!" + " " + emojis.Sip)
+    let nowPlaying = new Discord.EmbedBuilder()
+      .setTitle("Now Playing" + " " + emojis.Detail)
       .setDescription(
         `**${queue.current.title}**! (\`${perc.progress}%\` Complete)`
       )
-      .addField(emojis.Tag + " Progress ", progress, true)
-      .addField(
-        emojis.Tag + " Queued by ",
-        "```" + queue.current.requestedBy.tag + "```",
-        true
-      )
+      .addFields({ name: emojis.Tag + " Progress ", value: progress, inline: true })
+      .addFields({ name: emojis.Tag + " Queued by ", value: "```" + queue.current.requestedBy.tag + "```", inline: true })
       .setColor(colors.error)
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     return message.reply({
       embeds: [nowPlaying],

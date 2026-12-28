@@ -1,0 +1,12 @@
+{
+  "prefix": "b!",
+  "errormsg": "You do not have the required permissions to use this command.",
+
+  "missing_title_fun": "Invalid Usage",
+  "missing_title_moderation": "Moderation Error",
+
+  "cooldown": "Cooldown Active",
+
+  "err_title_music": "Playback Error",
+  "err_perms": "I am missing the required permissions to perform this action."
+}

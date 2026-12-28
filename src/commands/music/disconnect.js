@@ -3,9 +3,9 @@ const talkedRecently = new Set();
 
 const player = require("../../handlers/player");
 
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
 
 module.exports = {
   name: "disconnect",
@@ -16,21 +16,19 @@ module.exports = {
     if (message.author.bot) return;
 
     if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
+      const er = new Discord.EmbedBuilder()
         .setColor(colors.error)
-        .setTitle("Woah there, calm down senpai!")
+        .setTitle("Cooldown Active")
         .setDescription(
-          emojis.Sip +
+          emojis.Detail +
             "Please wait  `5 seconds` before using the command again!"
         )
         .setTimestamp()
-        .setFooter(
-          configs.prefix +
+        .setFooter({ text: configs.prefix +
             "disconnect" +
             " | " +
             "Requested by " +
-            message.member.user.tag
-        );
+            message.member.user.tag });
 
       return message.reply({ embeds: [er] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
@@ -42,31 +40,31 @@ module.exports = {
       }, 5000);
     }
 
-    const err = new Discord.MessageEmbed()
+    const err = new Discord.EmbedBuilder()
       .setColor(colors.info)
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
+      .setTitle(configs.err_title_music + " " + emojis.Detail)
       .setDescription(
-        "Silly senpai~ you can't disconnect me If I'm not in a voice channel."
+        "I am not currently connected to a voice channel."
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
-    if (!message.guild.me.voice.channel) {
+    if (!message.guild.members.me.voice.channel) {
       return message.reply({ embeds: [err] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
       });
     }
 
-    const success = new Discord.MessageEmbed()
+    const success = new Discord.EmbedBuilder()
       .setColor(colors.success)
-      .setTitle("Disconnected " + emojis.Hype)
+      .setTitle("Disconnected " + emojis.Sparkle)
       .setDescription(
-        "Senpai~ I've successfully disconnected from the following voice channel: ```" +
+        "Disconnected from voice channel: ```" +
           message.member.voice.channel.name +
           "```"
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     message.reply({ embeds: [success] });
 

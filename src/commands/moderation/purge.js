@@ -1,8 +1,8 @@
 const Discord = require("discord.js");
 
-const colors = require("../../configuration/colors.json");
-const configs = require("../../configuration/settings.json");
-const emojis = require("../../configuration/emojis.json");
+const colors = require("../../config/colors.json");
+const configs = require("../../config/settings.json");
+const emojis = require("../../config/emojis.json");
 
 module.exports = {
   name: "purge",
@@ -12,28 +12,28 @@ module.exports = {
   run: async (client, message, args) => {
     if (message.author.bot) return;
 
-    const err = new Discord.MessageEmbed()
+    const err = new Discord.EmbedBuilder()
 
       .setColor(colors.error)
-      .setTitle(configs.missing_title_moderation + " " + emojis.Hmm)
+      .setTitle(configs.missing_title_moderation + " " + emojis.Warning)
       .setDescription(
-        `Silly senpai~ you don't have permission to purge messages. (**MANAGE_MESSAGES**)`
+        `You do not have permission to purge messages. (**MANAGE_MESSAGES**)`
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
-    const err1 = new Discord.MessageEmbed()
+    const err1 = new Discord.EmbedBuilder()
 
       .setColor(colors.error)
-      .setTitle(configs.missing_title_moderation + " " + emojis.Hmm)
+      .setTitle(configs.missing_title_moderation + " " + emojis.Warning)
       .setDescription(
-        `Silly senpai~ you need to mention an amount of messages to delete.`
+        `Please specify the number of messages to delete.`
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     if (
-      !message.member.permissions.has(Discord.Permissions.FLAGS.MANAGE_MESSAGES)
+      !message.member.permissions.has(Discord.PermissionsBitField.Flags.ManageMessages)
     )
       return message.reply({ embeds: [err] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
@@ -52,28 +52,15 @@ module.exports = {
       )
     );
 
-    var logembed = new Discord.MessageEmbed()
+    var logembed = new Discord.EmbedBuilder()
       .setColor(colors.log)
       .setTitle(" ➜ Action || Purge")
-      .addField("Moderator:", "<@!" + message.member.user.id + ">", true)
-      .addField("Channel:", message.channel.toString(), true)
-      .addField("Amount:", "```" + deleteCount.toString() + "```", true)
+      .addFields({ name: "Moderator:", value: "<@!" + message.member.user.id + ">", inline: true })
+      .addFields({ name: "Channel:", value: message.channel.toString(), inline: true })
+      .addFields({ name: "Amount:", value: "```" + deleteCount.toString() + "```", inline: true })
       .setTimestamp();
 
-    const Guild = require("../../models/guild");
-    const settings = await Guild.findOne(
-      {
-        guildID: message.guild.id,
-      },
-      (err, guild) => {
-        if (err) return console.error(err);
-        if (guild) {
-          console.log(guild);
-        }
-      }
-    );
-
-    let logchannel = message.guild.channels.cache.get(settings.logchannelId);
-    logchannel.send({ embeds: [logembed] });
+    const { sendModLog } = require("../../core/database");
+    await sendModLog(message.guild, logembed);
   },
 };

@@ -1,84 +1,54 @@
-const request = require("request");
-const Discord = require("discord.js");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchJson } = require("../../core/http");
 
-const talkedRecently = new Set();
-
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const cooldowns = new Set();
 
 module.exports = {
   name: "dog",
-  category: "Pictures",
-  description: "Shows a random image of dogs",
+  category: "pictures",
+  description: "Shows a random dog image",
   usage: "dog",
   run: async (client, message) => {
     if (message.author.bot) return;
 
-    if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
-        .setColor(colors.error)
-        .setTitle(configs.cooldown)
-        .setDescription(
-          emojis.Sip +
-            "**Please wait ** `10 seconds` ** before using the command again!**"
-        )
-        .setTimestamp()
-        .setFooter("Requested by " + message.member.user.tag);
-
-      return message.reply({ embeds: [er] }).then((msg) => {
-        setTimeout(() => msg.delete(), 15000);
+    if (cooldowns.has(message.author.id)) {
+      const embed = createEmbed({
+        title: configs.cooldown,
+        description: `${emojis.Detail} Please wait \`10 seconds\` before using this command again.`,
+        color: colors.error,
+        user: message.author,
       });
-    } else {
-      talkedRecently.add(message.author.id);
-      setTimeout(() => {
-        talkedRecently.delete(message.author.id);
-      }, 10000);
+      return message.reply({ embeds: [embed] }).then((msg) => {
+        setTimeout(() => msg.delete().catch(() => {}), 15000);
+      });
     }
 
-    let msg = [
-      "All yours, senpai~",
-      "Here you go senpai~",
-      "Teehee~",
-      "Woah there, senpai~",
-      "Senpai~",
-      "Marvellous choice, senpai~",
-      "I've got you covered, senpai~",
-      "Hope you enjoy, senpai~",
-    ];
-
-    let responsemsg = msg[Math.floor(Math.random() * msg.length)];
+    cooldowns.add(message.author.id);
+    setTimeout(() => cooldowns.delete(message.author.id), 10000);
 
     try {
-      request(
-        { json: true, url: "https://random.dog/woof.json" },
-        (err, res, json) => {
-          if (err) {
-            message.reply({ contents: "There was an error! " });
-          } else {
-            const embed = new Discord.MessageEmbed()
+      const json = await fetchJson("https://random.dog/woof.json");
+      if (!json?.url) throw new Error("No image returned");
 
-              .setColor(colors.info)
-              .setTitle(responsemsg)
-              .setDescription(
-                "*Didn't appear? " +
-                  emojis.Arrow +
-                  " [Click me](" +
-                  json.url +
-                  ") " +
-                  emojis.Sip +
-                  "*"
-              )
-              .setTimestamp()
-              .setFooter("Requested by " + message.member.user.tag)
-              .setImage(json.url);
+      const embed = createEmbed({
+        title: "Random Dog",
+        description: `[Open image](${json.url})`,
+        color: colors.info,
+        user: message.author,
+      }).setImage(json.url);
 
-            message.reply({ embeds: [embed] });
-          }
-        }
-      );
-    } catch (err) {
-      message.reply("There was an error!\n" + err).catch();
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const errEmbed = createEmbed({
+        title: "Error",
+        description: "Could not fetch a dog image right now. Please try again later.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
     }
   },
 };

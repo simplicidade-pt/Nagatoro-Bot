@@ -1,32 +1,40 @@
 const Discord = require("discord.js");
-let things = [
-  "Of course, you're so silly senpai~",
-  "No senpai~ no-",
-  "That explains, you've been acting sus this whole time",
-  "Senpai~ are you okay?",
-  "Of course senpai!",
-  "Senpai~ why would you?",
-  "Senpai~ what do you think?",
+const responses = [
+  "It is certain.",
+  "Without a doubt.",
+  "Yes, definitely.",
+  "Most likely.",
+  "Outlook is good.",
+  "Signs point to yes.",
+  "Reply hazy, try again.",
+  "Ask again later.",
+  "Better not tell you now.",
+  "Cannot predict now.",
+  "Concentrate and ask again.",
+  "Do not count on it.",
+  "My sources say no.",
+  "Outlook not so good.",
+  "Very doubtful.",
 ];
 
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
 
 module.exports = {
   name: "ask",
   category: "fun",
-  description: "Ask nagatoro any question",
+  description: "Ask a yes/no question and get a randomized answer",
   usage: "ask <question>",
   run: async (client, message) => {
     if (message.author.bot) return;
-    let random = things[Math.floor(Math.random() * things.length)];
+    let random = responses[Math.floor(Math.random() * responses.length)];
 
-    var embed = new Discord.MessageEmbed()
-      .setTitle(emojis.Giggle + " Nagatoro:")
+    const embed = new Discord.EmbedBuilder()
+      .setTitle(emojis.Notice + " Answer")
       .setDescription("```" + random + "```")
       .setColor(colors.info)
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
     message.reply({ embeds: [embed] });
   },
 };
