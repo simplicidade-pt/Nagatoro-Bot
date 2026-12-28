@@ -1,8 +1,8 @@
 const Discord = require("discord.js");
 
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
-const configs = require("../../configuration/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const configs = require("../../config/settings.json");
 
 module.exports = {
   name: "smart",
@@ -21,14 +21,14 @@ module.exports = {
     }
 
     let msg = [
-      "Senpai~ you're not as smart as I thought you were!",
-      "Teehee~",
-      "Woah there, senpai~",
-      "Senpai~",
-      "Marvellous choice, senpai~",
-      "You're so silly senpai~",
-      "I've got you covered, senpai~",
-      "Haha, senpai~",
+      "Trivia Score",
+      "Interaction",
+      "Result",
+      "Result",
+      "Selected",
+      "Score Calculated",
+      "Here you go",
+      "Result",
       "As smart as me?",
     ];
 
@@ -42,28 +42,28 @@ module.exports = {
     if (args[0]) {
       const user = getUserFromMention(args[0]);
 
-      const er = new Discord.MessageEmbed()
-        .setTitle(configs.missing_title_fun + emojis.Hmm)
+      const er = new Discord.EmbedBuilder()
+        .setTitle(configs.missing_title_fun + emojis.Warning)
         .setDescription(
           "```" +
-            "Senpai~ I can't figure out how smart no one is, silly. \n Please mention a valid member." +
+            "Please mention a valid member." +
             "```"
         )
         .setColor(colors.info)
         .setTimestamp()
-        .setFooter("Requested by " + message.member.user.tag);
+        .setFooter({ text: "Requested by " + message.member.user.tag });
       if (!user)
         return message.reply({ embeds: [er] }).then((msg) => {
           setTimeout(() => msg.delete(), 15000);
         });
 
-      let avatarEmbed = new Discord.MessageEmbed()
+      let avatarEmbed = new Discord.EmbedBuilder()
         .setColor(colors.info)
         .setTitle(emojis.Info + " " + response)
         .setTimestamp()
         .setDescription(
           "**" +
-            "Senpai <@!" +
+            "<@!" +
             message.member.user.id +
             ">~" +
             "<@!" +
@@ -75,23 +75,23 @@ module.exports = {
             smartLevel +
             ""
         )
-        .setFooter("Requested by " + message.member.user.tag);
+        .setFooter({ text: "Requested by " + message.member.user.tag });
 
       message.reply({ embeds: [avatarEmbed] });
     } else {
-      let avatarEmbed = new Discord.MessageEmbed()
+      let avatarEmbed = new Discord.EmbedBuilder()
         .setColor(colors.info)
         .setTitle(emojis.Info + " " + response)
         .setDescription(
           "**" +
-            "Senpai~ your smartness is ** `" +
+            "Score:** `" +
             smart +
             "IQ` **!** \n " +
             smartLevel +
             ""
         )
         .setTimestamp()
-        .setFooter("Requested by " + message.member.user.tag);
+        .setFooter({ text: "Requested by " + message.member.user.tag });
 
       message.reply({ embeds: [avatarEmbed] });
     }

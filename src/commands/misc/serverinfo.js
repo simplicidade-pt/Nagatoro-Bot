@@ -1,7 +1,7 @@
 const Discord = require("discord.js");
 
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
 
 module.exports = {
   name: "serverinfo",
@@ -18,55 +18,27 @@ module.exports = {
       return days + (days == 1 ? " day" : " days") + " ago";
     }
 
-    const embed = new Discord.MessageEmbed()
+    const embed = new Discord.EmbedBuilder()
       .setColor(colors.info)
       .setTitle(
         "Server Information:" + " " + message.guild.name + " " + emojis.Verified
       )
       .setThumbnail(message.guild.iconURL())
-      .addField(
-        emojis.Tag + " " + "Server Name",
-        "```" + message.guild.fetchOwner() + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Server Id",
-        "```" + message.guild.id + "```",
-        true
-      )
-      .addField(emojis.Tag + " " + "Owner", "```" + message.guild.owner + "```", true)
-      .addField(
-        emojis.Tag + " " + "Members",
-        "```" + message.guild.memberCount + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Channels",
-        "```" + message.guild.channels.cache.size + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Roles",
-        "```" + message.guild.roles.cache.size + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Verification Level",
-        "```" + message.guild.verificationLevel + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Creation Date",
-        "```" +
+      .addFields({ name: emojis.Tag + " " + "Server Name", value: "```" + message.guild.fetchOwner() + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Server Id", value: "```" + message.guild.id + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Owner", value: "```" + message.guild.owner + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Members", value: "```" + message.guild.memberCount + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Channels", value: "```" + message.guild.channels.cache.size + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Roles", value: "```" + message.guild.roles.cache.size + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Verification Level", value: "```" + message.guild.verificationLevel + "```", inline: true })
+      .addFields({ name: emojis.Tag + " " + "Creation Date", value: "```" +
           `${message.channel.guild.createdAt
             .toUTCString()
             .substr(0, 16)} (${checkDays(message.channel.guild.createdAt)})` +
-          "```",
-        true
-      )
+          "```", inline: true })
       .setThumbnail(message.guild.iconURL())
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
     message.reply({ embeds: [embed] });
   },
 };

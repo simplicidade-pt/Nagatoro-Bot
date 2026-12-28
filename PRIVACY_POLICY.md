@@ -1,36 +1,36 @@
-# Usage of Data
+# Privacy Policy
 
-The discord bot may utilise stored data, as clarified below, for the functionality of different features included but not limited to: Welcoming joining users and logging commands (when enabled).
-No usage of data outside of the previously stated cases will happen and the data is not shared with any 3rd-party site or service.
+## Usage of Data
 
-# Stored Information
+Beacon may store limited server configuration data to support features including, but not limited to, welcoming new members and recording moderation logs (when enabled).
+No data outside of the fields listed below is stored, and stored data is not shared with any third-party site or service.
 
-The bot may store the following information once a configuration command is used:
+## Stored Information
 
-guildID with the ID of the server,
-guildName with the name of the server,
-logchannelId with the logging channel ID (If set),
-welcomechannelId with the welcome channel ID (If set)
+When a server administrator runs a configuration command, the bot may store the following fields:
 
-No other information than the above-mentioned information will be stored.
+- `guildID`: The ID of the Discord server
+- `guildName`: The name of the Discord server
+- `logchannelId`: The configured moderation logging channel ID (if set)
+- `welcomechannelId`: The configured welcome channel ID (if set)
 
-# Updating Data
+No other information is persisted.
 
-The data may be updated when updating the preferences of the server.
-Updating data will require the input of an end-user. Data that can be seen as sensitive, such as the content of a message, may need to be stored when using certain commands. No other actions may update the stored information at any given time.
+## Updating Data
 
-# Removal of Data
+Stored configuration data is updated only when a server administrator runs a configuration command to modify server preferences.
 
-## Automatic removal
+## Removal of Data
 
-Stored data can be removed automatically by removing the bot from a Server. This can be achieved by either kicking or banning the bot from the server.
+### Automatic Removal
 
-## Manual removal
+Stored data is removed automatically when the bot is removed (kicked or banned) from a server.
 
-Manual removal of the data can be requested through email at
-solvit.pt@gmail.com using the following format:
+### Manual Removal
 
-Header: Request to delete data from Nagatoro
-Please include your server's ID within the body of your email along with any information you’d like to share.
+Manual data deletion can be requested by emailing `antoniobastos.za@gmail.com` using the following format:
 
-For security reasons we request you to supply us with proof of ownership of the server, that you wish the data to be removed. Only the server owner may request manual removal of data and requesting it will result in the bot being removed from the server, if still present on it.
+- **Subject:** `Request to delete data from Beacon`
+- **Body:** Include your server ID along with proof of server ownership.
+
+Only the server owner may request manual data removal, and processing the request will remove the bot from the server if it is still present.

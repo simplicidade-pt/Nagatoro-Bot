@@ -1,8 +1,8 @@
 const Discord = require("discord.js");
 
-const colors = require("../../configuration/colors.json");
-const configs = require("../../configuration/settings.json");
-const emojis = require("../../configuration/emojis.json");
+const colors = require("../../config/colors.json");
+const configs = require("../../config/settings.json");
+const emojis = require("../../config/emojis.json");
 
 module.exports = {
   name: "unban",
@@ -12,30 +12,30 @@ module.exports = {
   run: async (client, message, args) => {
     if (message.author.bot) return;
 
-    const err = new Discord.MessageEmbed()
+    const err = new Discord.EmbedBuilder()
       .setColor(colors.error)
-      .setTitle(configs.missing_title_moderation + " " + emojis.Hmm)
+      .setTitle(configs.missing_title_moderation + " " + emojis.Warning)
       .setDescription(
-        `Silly senpai~ you don't have permission to unban members. (**BAN_MEMBERS**)`
+        `You do not have permission to unban members. (**BAN_MEMBERS**)`
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
-    if (!message.member.permissions.has(Discord.Permissions.FLAGS.BAN_MEMBERS))
+    if (!message.member.permissions.has(Discord.PermissionsBitField.Flags.BanMembers))
       return message.reply({ embeds: [err] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
       });
 
     let userID = args[0];
 
-    const invalidmember = new Discord.MessageEmbed()
+    const invalidmember = new Discord.EmbedBuilder()
       .setColor(colors.error)
-      .setTitle(configs.missing_title_moderation + " " + emojis.Hmm)
+      .setTitle(configs.missing_title_moderation + " " + emojis.Warning)
       .setDescription(
-        `Silly senpai~ you need to mention a valid member of this server.`
+        `Please mention a valid member of this server.`
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
 
     if (!userID)
       return message.reply({ embeds: [invalidmember] }).then((msg) => {
@@ -52,11 +52,11 @@ module.exports = {
     let reason = args.slice(1).join(" ");
     if (!reason) reason = "No reason provided";
 
-    const success = new Discord.MessageEmbed()
+    const success = new Discord.EmbedBuilder()
       .setColor(colors.success)
       .setTitle("Successfully unbanned!")
       .setDescription(
-        "Senpai~ I've successfully unbanned Id `" +
+        "Unbanned user ID `" +
           userID +
           "`" +
           " with the reason: ```" +
@@ -64,30 +64,20 @@ module.exports = {
           "```"
       )
       .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
     message.reply({ embeds: [success] });
 
-    var logembed = new Discord.MessageEmbed()
+    var logembed = new Discord.EmbedBuilder()
       .setColor(colors.log)
       .setTitle(" ➜ Action || Unban")
-      .addField("Moderator:", message.member.user.tag, true)
-      .addField("Target:", "<@!" + userID + ">", true)
-      .addField("Channel:", message.channel, true)
-      .addField("Reason:", "```" + reason + "```", true)
+      .addFields({ name: "Moderator:", value: message.member.user.tag, inline: true })
+      .addFields({ name: "Target:", value: "<@!" + userID + ">", inline: true })
+      .addFields({ name: "Channel:", value: message.channel, inline: true })
+      .addFields({ name: "Reason:", value: "```" + reason + "```", inline: true })
       .setTimestamp();
 
     const Guild = require("../../models/guild");
-    const settings = await Guild.findOne(
-      {
-        guildID: message.guild.id,
-      },
-      (err, guild) => {
-        if (err) return console.error(err);
-        if (guild) {
-          console.log(guild);
-        }
-      }
-    );
+    const settings = await Guild.findOne({ guildID: message.guild.id });
 
     let logchannel = message.guild.channels.cache.get(settings.logchannelId);
     logchannel.send({ embeds: [logembed] });

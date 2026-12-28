@@ -1,65 +1,41 @@
-const Discord = require("discord.js");
-
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
-
-const moment = require("moment");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
 
 module.exports = {
   name: "userinfo",
   category: "misc",
   description: "Shows information about a user",
-  usage: "userinfo",
-  run: async (client, message, args) => {
+  usage: "userinfo [@user]",
+  run: async (client, message) => {
     if (message.author.bot) return;
 
-    const userMention = message.mentions.users.first() || message.member.user;
+    const targetMember = message.mentions.members.first() || message.member;
+    const targetUser = targetMember.user;
 
-    let userinfo = {};
-    userinfo.bot = userMention.bot;
-    userinfo.createdat = userMention.createdAt;
-    userinfo.discrim = userMention.discriminator;
-    userinfo.id = userMention.id;
-    userinfo.tag = userMention.tag;
-    userinfo.uname = userMention.username;
-    userinfo.avatar = userMention.avatarURL;
-    // userinfo.JointedAt = moment.utc(userMention.joinedAt);
+    const createdUnix = Math.floor(targetUser.createdTimestamp / 1000);
+    const joinedUnix = targetMember.joinedTimestamp
+      ? Math.floor(targetMember.joinedTimestamp / 1000)
+      : null;
 
-    var myInfo = new Discord.MessageEmbed()
-      .addField(
-        emojis.Tag + " " + "Username",
-        "```" + userinfo.uname + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Discriminator",
-        "```" + userinfo.discrim + "```",
-        true
-      )
-      .addField(emojis.Tag + " " + "Tag", "```" + userinfo.tag + "```", true)
-      .addField(
-        emojis.Tag + " " + "Created",
-        "```" + userinfo.createdat + "```",
-        true
-      )
-      .addField(
-        emojis.Tag + " " + "Guild Join",
-        "```" +
-          `${moment.utc(userinfo.joinedAt).format("DD/MM/YYYY")}` +
-          " " +
-          "GMT+0000 (Coordinated Universal Time)" +
-          "```",
-        true
-      )
-      .addField(emojis.Tag + " " + "Bot", "```" + userinfo.bot + "```", true)
-      .setColor(colors.info)
-      .setFooter("Requested by " + message.member.user.tag)
-      .setTitle(
-        "User Information:" + " " + userinfo.tag + " " + emojis.Verified
-      )
-      .setTimestamp()
-      .setThumbnail(userMention.avatarURL({ dynamic: true }));
+    const embed = createEmbed({
+      title: `User Information: ${targetUser.tag} ${emojis.Verified}`,
+      color: colors.info,
+      user: message.author,
+    })
+      .setThumbnail(targetUser.displayAvatarURL({ size: 256 }))
+      .addFields(
+        { name: `${emojis.Tag} Username`, value: `\`${targetUser.username}\``, inline: true },
+        { name: `${emojis.Tag} User ID`, value: `\`${targetUser.id}\``, inline: true },
+        { name: `${emojis.Tag} Bot`, value: `\`${targetUser.bot ? "Yes" : "No"}\``, inline: true },
+        { name: `${emojis.Tag} Account Created`, value: `<t:${createdUnix}:F> (<t:${createdUnix}:R>)`, inline: false },
+        {
+          name: `${emojis.Tag} Joined Server`,
+          value: joinedUnix ? `<t:${joinedUnix}:F> (<t:${joinedUnix}:R>)` : "Unknown",
+          inline: false,
+        }
+      );
 
-    message.reply({ embeds: [myInfo] });
+    return message.reply({ embeds: [embed] });
   },
 };

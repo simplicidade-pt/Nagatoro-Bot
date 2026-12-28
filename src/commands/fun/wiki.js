@@ -1,73 +1,52 @@
-const wiki = require("wikijs").default();
-const colors = require("../../configuration/colors.json");
-// const emojis = require("../../configuration/emojis.json");
-// const configs = require("../../configuration/settings.json");
+const colors = require("../../config/colors.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchJson } = require("../../core/http");
 
 module.exports = {
   name: "wiki",
   category: "fun",
-  description: "Shows a random wikipedia page",
-  usage: "wiki",
+  description: "Fetch a Wikipedia summary by query or at random",
+  usage: "wiki [query]",
   run: async (client, message, args) => {
     if (message.author.bot) return;
 
-    await message.reply({
-      embeds: [
-        {
-          color: colors.info,
-          title: `Beep boop`,
-          description: `Fetching a random page, please allow me a moment!`,
-        },
-      ],
-    });
-    let result;
-    if (!message.suffix) {
-      const random = await wiki.random(1);
-      result = await wiki.page(random[0]);
-    } else {
-      const search = await wiki.search(message.suffix, 1);
-      if (!search.results.length) {
-        return message.reply({
-          embeds: [
-            {
-              color: colors.error,
-              title: "What was that again? 📚",
-              description:
-                "Even Wikipedia doesn't seem to know what you're talking about.",
-              footer: {
-                text: "Issue",
-              },
-            },
-          ],
-        });
+    const query = args.join(" ").trim();
+    try {
+      const endpoint = query
+        ? `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`
+        : "https://en.wikipedia.org/api/rest_v1/page/random/summary";
+
+      const data = await fetchJson(endpoint);
+      const description =
+        data.extract?.length > 1950
+          ? `${data.extract.slice(0, 1950)}...`
+          : data.extract || "No summary available.";
+
+      const embed = createEmbed({
+        title: data.title,
+        description,
+        color: colors.success,
+        user: message.author,
+      });
+
+      if (data.content_urls?.desktop?.page) {
+        embed.setURL(data.content_urls.desktop.page);
       }
-      result = await wiki.page(search.results[0]);
+      if (data.thumbnail?.source) {
+        embed.setThumbnail(data.thumbnail.source);
+      }
+
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const errEmbed = createEmbed({
+        title: "Wikipedia Lookup Failed",
+        description: query
+          ? `No Wikipedia article found for \`${query}\`.`
+          : "Could not fetch a random Wikipedia article right now.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
     }
-    let description = await result.summary();
-    if (description.length < 100) {
-      description = await result.content();
-    }
-    if (description.length > 1950) {
-      description = `${description.substring(
-        0,
-        1950
-      )}...\nArticle is too long, click [**here**](${
-        result.raw.fullurl
-      }) to read more!`;
-    }
-    const mainImage = await result.mainImage().catch(() => null);
-    message.reply({
-      embeds: [
-        {
-          color: colors.success,
-          title: result.raw.title,
-          url: result.raw.fullurl,
-          description,
-          image: {
-            url: mainImage,
-          },
-        },
-      ],
-    });
   },
 };

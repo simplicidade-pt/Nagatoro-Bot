@@ -1,7 +1,7 @@
 const Discord = require("discord.js");
 
-const emojis = require("../../configuration/emojis.json");
-const colors = require("../../configuration/colors.json");
+const emojis = require("../../config/emojis.json");
+const colors = require("../../config/colors.json");
 
 module.exports = {
   name: "membercount",
@@ -11,10 +11,10 @@ module.exports = {
   run: async (client, message) => {
     if (message.author.bot) return;
 
-    const embed = new Discord.MessageEmbed()
+    const embed = new Discord.EmbedBuilder()
       .setColor(colors.info)
       .setTimestamp()
-      .setTitle(emojis.Hype + "Here's the servers member count!")
+      .setTitle(emojis.Sparkle + "Server Member Count")
       .setDescription("```" + message.guild.memberCount + "```", true);
     message.reply({ embeds: [embed] });
   },

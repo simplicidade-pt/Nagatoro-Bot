@@ -1,157 +1,106 @@
-const Discord = require("discord.js");
+const { PermissionsBitField } = require("discord.js");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchJson } = require("../../core/http");
 
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
-
-const fetch = require("node-fetch");
+const ACTIVITIES = {
+  poker: { id: "755827207812677713", name: "Poker Night" },
+  betrayal: { id: "773336526917861400", name: "Betrayal.io" },
+  youtube: { id: "755600276941176913", name: "Watch Together" },
+  fishington: { id: "814288819477020702", name: "Fishington.io" },
+};
 
 module.exports = {
   name: "activity",
   category: "settings",
-  description: "Start an activity",
+  description: "Start a Discord Voice Activity",
   usage: "activity <activity_name>",
   run: async (client, message, args) => {
-    const ACTIVITIES = {
-      poker: {
-        id: "755827207812677713",
-        name: "Poker Night",
-      },
-      betrayal: {
-        id: "773336526917861400",
-        name: "Betrayal.io",
-      },
-      youtube: {
-        id: "755600276941176913",
-        name: "YouTube Together",
-      },
-      fishington: {
-        id: "814288819477020702",
-        name: "Fishington.io",
-      },
-    };
-
     const channel = message.member.voice.channel;
-    const err0 = new Discord.MessageEmbed()
-
-      .setColor(colors.error)
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
-      .setDescription(
-        "Senpai~ You need to be in a voice channel to use this command!"
-      )
-      .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
-
-    if (!message.member.voice.channel) {
-      return message.reply({ embeds: [err0] }).then((msg) => {
-        setTimeout(() => msg.delete(), 15000);
+    if (!channel) {
+      const embed = createEmbed({
+        title: `${configs.err_title_music} ${emojis.Detail}`,
+        description: "You must be in a voice channel to use this command.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [embed] }).then((msg) => {
+        setTimeout(() => msg.delete().catch(() => {}), 15000);
       });
     }
 
-    const err1 = new Discord.MessageEmbed()
-
-      .setColor(colors.error)
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
-      .setDescription("Senpai~ I need `CREATE_INSTANT_INVITE` permission")
-      .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
-
-    if (!channel.permissionsFor(message.guild.me).has("CREATE_INSTANT_INVITE"))
-      return message.reply({ embeds: [err1] }).then((msg) => {
-        setTimeout(() => msg.delete(), 15000);
+    if (
+      !channel
+        .permissionsFor(message.guild.members.me)
+        .has(PermissionsBitField.Flags.CreateInstantInvite)
+    ) {
+      const embed = createEmbed({
+        title: `${configs.err_title_music} ${emojis.Detail}`,
+        description: "I require the `Create Instant Invite` permission.",
+        color: colors.error,
+        user: message.author,
       });
+      return message.reply({ embeds: [embed] }).then((msg) => {
+        setTimeout(() => msg.delete().catch(() => {}), 15000);
+      });
+    }
 
-    const success0 = new Discord.MessageEmbed()
+    const activity = ACTIVITIES[args[0]?.toLowerCase()];
+    if (!activity) {
+      const embed = createEmbed({
+        title: "Available Activities",
+        description: `Usage: \`${configs.prefix}activity <name>\``,
+        color: colors.info,
+        user: message.author,
+      }).addFields(
+        { name: "poker", value: "Poker Night card game", inline: true },
+        { name: "betrayal", value: "Betrayal.io deduction game", inline: true },
+        { name: "fishington", value: "Fishington.io fishing game", inline: true },
+        { name: "youtube", value: "Watch Together", inline: true }
+      );
+      return message.reply({ embeds: [embed] });
+    }
 
-      .setColor(colors.error)
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
-      .setDescription(
-        "Silly senpai~ that's not how it works, usage: ```" +
-          configs.prefix +
-          "activity <activity>" +
-          "```"
-      )
-      .addField("Poker", "```Play Poker with friends, a card game.```", true)
-      .addField(
-        "Betrayal",
-        "```Play Betrayal.io with friends, an Among us Inspired game.```",
-        true
-      )
-      .addField(
-        "Fishington.io",
-        "```Play Fishington with friends, a fishing game.```",
-        true
-      )
-      .setFooter("Requested by " + message.member.user.tag)
-      .setTimestamp()
-      .addField(
-        "YouTube",
-        "```Watch YouTube Together with your friends.```",
-        true
+    try {
+      const invite = await fetchJson(
+        `https://discord.com/api/v10/channels/${channel.id}/invites`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bot ${client.token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            max_age: 86400,
+            max_uses: 0,
+            target_application_id: activity.id,
+            target_type: 2,
+            temporary: false,
+            validate: null,
+          }),
+        }
       );
 
-    const activity = ACTIVITIES[args[0] ? args[0].toLowerCase() : null];
-    if (!activity) return message.reply({ embeds: [success0] });
+      if (!invite?.code) throw new Error("Missing invite code");
 
-    /* return message.reply(
-        `❌ | Correct formats:\n${Object.keys(ACTIVITIES)
-          .map(m => `- **${"n?"}activity ${m}**`)
-          .join("\n")}`
-      );
-      */
+      const embed = createEmbed({
+        title: `Started Activity ${emojis.Notice}`,
+        description: `Started **${activity.name}** in \`${channel.name}\`.\nhttps://discord.gg/${invite.code}`,
+        color: colors.success,
+        user: message.author,
+      }).setURL(`https://discord.gg/${invite.code}`);
 
-    const err3 = new Discord.MessageEmbed()
-
-      .setColor(colors.error)
-      .setTitle(configs.err_title_music + " " + emojis.Sip)
-      .setDescription(
-        "Senpai~ That was unexpected, I could not start " + activity.name
-      )
-      .setTimestamp()
-      .setFooter("Requested by " + message.member.user.tag);
-
-    fetch(`https://discord.com/api/v8/channels/${channel.id}/invites`, {
-      method: "POST",
-      body: JSON.stringify({
-        max_age: 86400,
-        max_uses: 0,
-        target_application_id: activity.id,
-        target_type: 2,
-        temporary: false,
-        validate: null,
-      }),
-      headers: {
-        Authorization: `Bot ${client.token}`,
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => res.json())
-      .then((invite) => {
-        if (invite.error || !invite.code)
-          return message.reply({ embeds: [err3] }).then((msg) => {
-            setTimeout(() => msg.delete(), 15000);
-          });
-
-        const success1 = new Discord.MessageEmbed()
-
-          .setColor(colors.success)
-          .setTitle("Started Activity " + emojis.Giggle)
-          .setDescription(
-            "**Senpai~ I've successfully started** `" +
-              activity.name +
-              "` **in** `" +
-              channel.name +
-              "` \n" +
-              `||<https://discord.gg/${invite.code}>||`
-          )
-          .setURL(`https://discord.gg/${invite.code}`)
-          .setTimestamp()
-          .setFooter("Requested by " + message.member.user.tag);
-
-        message.reply({ embeds: [success1] });
-      })
-      .catch((e) => {
-        message.reply({ embeds: [err3] });
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const embed = createEmbed({
+        title: configs.err_title_music,
+        description: `Unable to start ${activity.name}.`,
+        color: colors.error,
+        user: message.author,
       });
+      return message.reply({ embeds: [embed] });
+    }
   },
 };

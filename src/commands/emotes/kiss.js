@@ -1,9 +1,9 @@
 const Discord = require("discord.js");
 const talkedRecently = new Set();
 
-const configs = require("../../configuration/settings.json");
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
 
 module.exports = {
   name: "kiss",
@@ -14,21 +14,19 @@ module.exports = {
     if (message.author.bot) return;
 
     if (talkedRecently.has(message.author.id)) {
-      const er = new Discord.MessageEmbed()
+      const er = new Discord.EmbedBuilder()
         .setColor(colors.error)
-        .setTitle("Woah there, calm down senpai!")
+        .setTitle("Cooldown Active")
         .setDescription(
-          emojis.Sip +
+          emojis.Detail +
             "Please wait  `5 seconds` before using the command again!"
         )
         .setTimestamp()
-        .setFooter(
-          configs.prefix +
+        .setFooter({ text: configs.prefix +
             "kiss" +
             " | " +
             "Requested by " +
-            message.member.user.tag
-        );
+            message.member.user.tag });
 
       return message.reply({ embeds: [er] }).then((msg) => {
         setTimeout(() => msg.delete(), 15000);
@@ -40,20 +38,18 @@ module.exports = {
       }, 5000);
     }
 
-    const er2 = new Discord.MessageEmbed()
+    const er2 = new Discord.EmbedBuilder()
       .setColor(colors.error)
-      .setTitle(configs.missing_title_emotes + emojis.Hmm)
+      .setTitle(configs.missing_title_emotes + emojis.Warning)
       .setDescription(
         "You can't kiss no one silly, please mention a valid member."
       )
       .setTimestamp()
-      .setFooter(
-        configs.prefix +
+      .setFooter({ text: configs.prefix +
           "kiss" +
           " | " +
           "Requested by " +
-          message.member.user.tag
-      );
+          message.member.user.tag });
 
     let member = message.mentions.users.first();
     if (!member) return message.reply({ embeds: [er2] });
@@ -78,13 +74,13 @@ module.exports = {
 
     let responses = ["cutely kissed", "kissed"];
     let titles = [
-      "Senpai~ I could use some kisses too you know...",
-      "Awww, you're so cute~ senpai!",
-      "Senpai~ what are you doing?",
-      "Teehee~",
-      "Woah there, senpai~",
+      "Interaction",
+      "Nice!",
+      "Interaction",
+      "Interaction",
+      "Result",
       "Heehee~",
-      "Senpai~ I think you're taking it a step further...",
+      "Interaction",
     ];
 
     let response = gifs[Math.floor(Math.random() * gifs.length)];
@@ -93,7 +89,7 @@ module.exports = {
 
     await message.channel;
 
-    const embed = new Discord.MessageEmbed()
+    const embed = new Discord.EmbedBuilder()
       .setColor(colors.info)
       .setTitle(t)
       .setDescription(
@@ -109,11 +105,11 @@ module.exports = {
           ">" +
           "**" +
           " " +
-          emojis.Giggle
+          emojis.Notice
       )
       .setTimestamp()
       .setImage(response)
-      .setFooter("Requested by " + message.member.user.tag);
+      .setFooter({ text: "Requested by " + message.member.user.tag });
     message.reply({ embeds: [embed] });
   },
 };

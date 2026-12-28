@@ -1,49 +1,58 @@
-const Discord = require("discord.js");
-const api = require('novelcovid');
-
-const emojis = require("../../configuration/emojis.json");
-const colors = require("../../configuration/colors.json");
-const configs = require("../../configuration/settings.json");
+const configs = require("../../config/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const { createEmbed } = require("../../core/embed");
+const { fetchJson } = require("../../core/http");
 
 module.exports = {
   name: "covid",
   category: "misc",
-  description: "Shows covid count",
-  usage: "covid",
+  description: "Shows COVID-19 statistics for a country",
+  usage: "covid <country>",
   run: async (client, message, args) => {
     if (message.author.bot) return;
-    const specified = args.join(" ")
 
-    if (!args.length) {
-        const errm = new Discord.MessageEmbed()
-          .setColor(colors.error)
-          .setTitle(configs.missing_title_fun + emojis.Hmm)
-          .setDescription(
-            emojis.Sip +
-              "Please mention a valid country to search for silly senpai!"
-          )
-          .setTimestamp()
-          .setFooter("Requested by " + message.member.user.tag);
-  
-        return message.reply({ embeds: [errm] });
-      }
+    const country = args.join(" ").trim();
+    if (!country) {
+      const errEmbed = createEmbed({
+        title: `${configs.missing_title_fun} ${emojis.Warning}`,
+        description: "Please provide a valid country name.",
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
+    }
 
-    await api.countries({country: specified}).then((body) => {
-    const embed = new Discord.MessageEmbed()
+    try {
+      const body = await fetchJson(
+        `https://disease.sh/v3/covid-19/countries/${encodeURIComponent(country)}`
+      );
 
-    .setColor(colors.info)
-    .setTitle("Note: Statistics shown may differ from other sources")
-    .setThumbnail(body.countryInfo.flag.toString())
-    .addField("Cases", "```" + body.cases.toString() + "```", true)
-    .addField("Cases Today", "```" + body.todayCases.toString() + "```", true)
-    .addField ("Critical Cases", "```" + body.critical.toString() + "```", true)
-    .addField("Active", "```" + body.active.toString() + "```", true)
-    .addField("Deaths", "```" + body.deaths.toString() + "```", true)
-    .addField("Recovered", "```" + body.recovered.toString() + "```", true)
-    .setTimestamp()
-    .setFooter("Requested by " + message.member.user.tag);
+      const embed = createEmbed({
+        title: `COVID-19 Statistics — ${body.country}`,
+        description: "Statistics shown may differ from other official sources.",
+        color: colors.info,
+        user: message.author,
+      })
+        .setThumbnail(body.countryInfo?.flag || null)
+        .addFields(
+          { name: "Cases", value: `\`\`\`${body.cases.toLocaleString()}\`\`\``, inline: true },
+          { name: "Cases Today", value: `\`\`\`${body.todayCases.toLocaleString()}\`\`\``, inline: true },
+          { name: "Critical", value: `\`\`\`${body.critical.toLocaleString()}\`\`\``, inline: true },
+          { name: "Active", value: `\`\`\`${body.active.toLocaleString()}\`\`\``, inline: true },
+          { name: "Deaths", value: `\`\`\`${body.deaths.toLocaleString()}\`\`\``, inline: true },
+          { name: "Recovered", value: `\`\`\`${body.recovered.toLocaleString()}\`\`\``, inline: true }
+        );
 
-    message.reply({ embeds: [embed] });
-  });
+      return message.reply({ embeds: [embed] });
+    } catch {
+      const errEmbed = createEmbed({
+        title: `${configs.missing_title_fun} ${emojis.Warning}`,
+        description: `Could not find COVID-19 data for \`${country}\`.`,
+        color: colors.error,
+        user: message.author,
+      });
+      return message.reply({ embeds: [errEmbed] });
+    }
   },
 };

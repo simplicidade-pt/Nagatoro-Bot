@@ -1,8 +1,8 @@
 const Discord = require("discord.js");
 
-const colors = require("../../configuration/colors.json");
-const emojis = require("../../configuration/emojis.json");
-const configs = require("../../configuration/settings.json");
+const colors = require("../../config/colors.json");
+const emojis = require("../../config/emojis.json");
+const configs = require("../../config/settings.json");
 
 module.exports = {
   name: "love",
@@ -21,13 +21,13 @@ module.exports = {
     }
 
     let msg = [
-      "Senpai~ is it a match?",
-      "Teehee~",
-      "Woah there, senpai~",
-      "Senpai~",
-      "Marvellous choice, senpai~",
-      "New couple, senpai?",
-      "I've got you covered, senpai~",
+      "Compatibility Result",
+      "Interaction",
+      "Result",
+      "Result",
+      "Selected",
+      "Compatibility Check",
+      "Here you go",
     ];
 
     let response = msg[Math.floor(Math.random() * msg.length)];
@@ -40,27 +40,27 @@ module.exports = {
     if (args[0]) {
       const user = getUserFromMention(args[0]);
 
-      const er = new Discord.MessageEmbed()
-        .setTitle(configs.missing_title_fun + emojis.Hmm)
+      const er = new Discord.EmbedBuilder()
+        .setTitle(configs.missing_title_fun + emojis.Warning)
         .setDescription(
           "```" +
-            "Senpai~ you can't fall in love with no one, silly. \n Please mention a valid member." +
+            "Please mention a valid member." +
             "```"
         )
         .setColor(colors.info)
-        .setFooter("Requested by " + message.member.user.tag);
+        .setFooter({ text: "Requested by " + message.member.user.tag });
       if (!user)
         return message.reply({ embeds: [er] }).then((msg) => {
           setTimeout(() => msg.delete(), 15000);
         });
 
-      let avatarEmbed = new Discord.MessageEmbed()
+      let avatarEmbed = new Discord.EmbedBuilder()
         .setColor(colors.info)
         .setTitle(emojis.Info + " " + response)
         .setTimestamp()
         .setDescription(
           "**" +
-            "Senpai <@!" +
+            "<@!" +
             message.member.user.id +
             ">~" +
             " you're ** `" +
@@ -73,23 +73,23 @@ module.exports = {
             loveLevel +
             ""
         )
-        .setFooter("Requested by " + message.member.user.tag);
+        .setFooter({ text: "Requested by " + message.member.user.tag });
 
       message.reply({ embeds: [avatarEmbed] });
     } else {
-      let avatarEmbed = new Discord.MessageEmbed()
+      let avatarEmbed = new Discord.EmbedBuilder()
         .setColor(colors.info)
         .setTitle(emojis.Info + " " + response)
         .setDescription(
           "**" +
-            "Senpai~ you're** `" +
+            "Score:** `" +
             love +
             "%` **in love with yourself!** \n " +
             loveLevel +
             ""
         )
         .setTimestamp()
-        .setFooter("Requested by " + message.member.user.tag);
+        .setFooter({ text: "Requested by " + message.member.user.tag });
 
       message.reply({ embeds: [avatarEmbed] });
     }
