@@ -2,7 +2,6 @@
   "prefix": "b!",
   "errormsg": "You do not have the required permissions to use this command.",
 
-  "missing_title_emotes": "Action Failed",
   "missing_title_fun": "Invalid Usage",
   "missing_title_moderation": "Moderation Error",
 

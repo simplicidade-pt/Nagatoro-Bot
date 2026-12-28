@@ -9,7 +9,7 @@ All legacy/deprecated HTTP and scraping libraries (`request`, `node-fetch`, `wea
 - **Moderation & Logging** — Ban, unban, kick, timeout, warn, purge, pin, voice-channel disconnect, and configurable moderation/welcome channels backed by MongoDB.
 - **Utilities & Information** — Ping/latency checks, server info, user info (with native Discord timestamps), member counts, weather forecasts (Open-Meteo), Wikipedia summaries, COVID-19 statistics, and Discord Voice Activities.
 - **Media & Images** — Cat, dog, food, and meme image commands using native `fetch`, plus lyrics lookup (`b!lyrics <artist> - <title>`).
-- **Community Commands** — Randomized Q&A, rock-paper-scissors, emojify, truth/dare prompts, and interactive commands.
+- **Community Extras** — Randomized Q&A, rock-paper-scissors, and text emojify.
 
 ## Project Structure
 
@@ -23,7 +23,6 @@ All legacy/deprecated HTTP and scraping libraries (`request`, `node-fetch`, `wea
     ├── events/            # Discord client event handlers
     ├── handlers/          # Dynamic command loader & music interface
     ├── models/            # Mongoose schemas
-    ├── files/             # Static prompt datasets
     ├── commands/          # Modular commands by category
     └── index.js           # Entry point, presence, help router, graceful shutdown
 ```
@@ -35,11 +34,10 @@ Use **`b!help`** to view the command directory:
 | Category | Help Command |
 | :--- | :--- |
 | Moderation & Settings | `b!cmds moderation` |
-| Utilities & Fun | `b!cmds entertainment` |
+| Utilities & Extras | `b!cmds entertainment` |
 | Miscellaneous | `b!cmds miscellaneous` |
 | Pictures | `b!cmds pictures` |
 | Activities | `b!cmds activity` |
-| Interactions | `b!cmds emotes` |
 | Music & Lyrics | `b!cmds music` |
 
 ## Requirements

@@ -1,4 +1,3 @@
-const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const {
@@ -39,26 +38,13 @@ client.commands = new Collection();
 client.aliases = new Collection();
 client.queue = new Map();
 
-function loadLines(filename) {
-  const filePath = path.join(__dirname, "files", filename);
-  if (!fs.existsSync(filePath)) return [];
-  return fs
-    .readFileSync(filePath, "utf8")
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
-
-client.truths = loadLines("truths.txt");
-client.dares = loadLines("dares.txt");
-
 loadCommands(client);
 
 const HELP_CATEGORIES = {
   entertainment: {
-    title: "Utilities & Fun",
+    title: "Utilities & Extras",
     description: "Everyone can use commands in this category.",
-    commands: ["ask", "avatar", "emojify", "love", "rps", "smart", "wiki", "weather", "delete", "truth", "dare"],
+    commands: ["ask", "avatar", "emojify", "rps", "wiki", "weather"],
   },
   miscellaneous: {
     title: "Miscellaneous",
@@ -74,11 +60,6 @@ const HELP_CATEGORIES = {
     title: "Music",
     description: "Lyrics lookup is active; live voice playback requires an external v14 audio backend.",
     commands: ["lyrics", "play", "pause", "resume", "skip", "queue", "nowplaying", "disconnect"],
-  },
-  emotes: {
-    title: "Interactions",
-    description: "Everyone can use commands in this category.",
-    commands: ["hug", "kiss", "slap", "dance", "annoy", "pat"],
   },
   moderation: {
     title: "Moderation & Settings",
@@ -96,11 +77,10 @@ function buildHelpEmbed(message) {
       `${emojis.Notice} Beacon's prefix for this server is \`${prefix}\`\nModeration commands require the corresponding Discord permissions.`
     )
     .addFields(
-      { name: "Utilities & Fun", value: `\`\`\`${prefix}cmds entertainment\`\`\``, inline: true },
+      { name: "Utilities & Extras", value: `\`\`\`${prefix}cmds entertainment\`\`\``, inline: true },
       { name: "Miscellaneous", value: `\`\`\`${prefix}cmds miscellaneous\`\`\``, inline: true },
       { name: "Pictures", value: `\`\`\`${prefix}cmds pictures\`\`\``, inline: true },
       { name: "Activities", value: `\`\`\`${prefix}cmds activity\`\`\``, inline: true },
-      { name: "Interactions", value: `\`\`\`${prefix}cmds emotes\`\`\``, inline: true },
       { name: "Music", value: `\`\`\`${prefix}cmds music\`\`\``, inline: true },
       { name: "Moderation", value: `\`\`\`${prefix}cmds moderation\`\`\``, inline: true }
     )
